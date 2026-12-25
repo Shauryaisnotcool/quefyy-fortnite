@@ -1,34 +1,82 @@
-# 🎮 External AI Aim-Assist Setup — Final Connection Guide (Solder-Free)
+# 🎮 External AI Aim-Assist Setup — Final Connection Guide (Soldering Edition)
 
 > [!WARNING]
 > **ToS & Ban Risk:** Using hardware input bridges, scripts, or automation in online games like Fortnite violates Epic Games' Terms of Service and risks permanent account and hardware bans via server-side behavioral detection.
-> **Electrical Safety:** RP2040 GPIOs are **3.3V logic only**. Never feed 5V TTL into GPIO pins. Set the USB-to-TTL adapter jumper to **3.3V** before connecting.
+>
+> **Electrical Safety:** RP2040 GPIO pins are **3.3V logic only**. Never feed 5V TTL into GPIO pins. Set the USB-to-TTL adapter to **3.3V** before connecting.
 
 ---
 
 ## 🛒 1. Final Hardware Checklist
 
-| Component | Qty | Must Verify Before Starting |
-| :--- | :--- | :--- |
-| **Raspberry Pi Pico (RP2040)** | 1 | Pre-soldered headers; Micro-USB to USB-A data cable included |
-| **USB-A Female Breakout Board** | 1 | 4 pins soldered (VCC, D+, D−, GND) |
-| **CP2102 / CH9102 USB-to-TTL** | 1 | Pins soldered; voltage jumper set to **3.3V** |
-| **Female-to-Female Jumper Wires** | 7+ | Good continuity; short wires preferred (<10 cm for D+/D−) |
-| **3-in-1 USB-C Multiport Hub** | 1 | HDMI supports 1080p@60Hz + USB 3.0 + 100W PD |
-| **USB 3.0 HDMI Capture Card** | 1 | 1080p@60fps UVC output |
-| **HDMI 2.0 Cable** | 1 | Hub HDMI → Capture Card HDMI IN |
-| **Wired USB Type-A Controller** | 1 | Standard HID controller (avoid high-power RGB if possible) |
-| **iPad + Mac + PD Charger** | 1 each | 20W+ USB-C charger for hub PD port |
-| **USB-A to USB-C Adapter** | Optional | Only needed if your Mac has no USB-A port for capture card |
+| Component | Qty | Soldering Required? | Pre-Start Check |
+| :--- | :--- | :--- | :--- |
+| **Raspberry Pi Pico (RP2040)** | 1 | ❌ No (pre-soldered) | Micro-USB to USB-A data cable included |
+| **7SEMI USB-A Female Breakout Board** | 1 | ✅ **YES (4-pin header)** | Bare pads + loose male header strip |
+| **CP2102 / CH9102 USB-to-TTL Adapter** | 1 | ✅ **YES (6-pin header)** | Bare pads + loose male header strip |
+| **Female-to-Female Jumper Wires** | 7+ | ❌ No | 20cm Dupont wires; keep D+/D− short |
+| **3-in-1 USB-C Multiport Hub** | 1 | ❌ No | HDMI 1080p@60Hz + USB 3.0 + 100W PD |
+| **USB 3.0 HDMI Capture Card** | 1 | ❌ No | 1080p@60fps UVC output |
+| **HDMI 2.0 Cable** | 1 | ❌ No | Hub HDMI → Capture Card HDMI IN |
+| **Wired USB Type-A Controller** | 1 | ❌ No | Standard HID controller (avoid high-power RGB) |
+| **iPad + Mac + PD Charger** | 1 each | ❌ No | 20W+ USB-C charger for hub PD port |
+| **USB-A to USB-C Adapter** | Optional | ❌ No | Only if Mac has no USB-A port for capture card |
 
-> [!NOTE]
-> **No soldering is required** if the USB-A breakout board and CP2102 adapter already have their male pins soldered. If either has bare holes, F-F jumper wires will not hold reliably—those 4 pins must be soldered.
+> [!IMPORTANT]
+> **Why soldering is required:** The 7SEMI breakout board and USB-to-TTL adapter ship with loose header pins. **Female-to-Female jumper wires cannot grip bare PCB holes reliably.** You must solder the male header pins so the long pin ends point **UP**, allowing the F-F jumper sockets to slide over them.
 
 ---
 
-## 🎨 2. Recommended Jumper Wire Color Code (F-F Pack)
+## 🔥 2. Soldering Tools & Setup
 
-Wires are electrically identical, but assigning colors prevents 5V/GPIO mistakes.
+| Tool | Recommended Setting / Spec |
+| :--- | :--- |
+| **Soldering Iron** | 320°C – 350°C (60/40 or Sn63Pb37 leaded solder flows easiest) |
+| **Solder Wire** | 0.6mm – 0.8mm rosin-core |
+| **Flux** | Rosin flux paste or flux pen (strongly recommended) |
+| **Side Cutters** | For trimming excess header pins after soldering |
+| **Multimeter** | Continuity/beep mode for verifying pins and shorts |
+| **Third-Hand / PCB Holder** | Keeps boards steady while soldering |
+
+---
+
+## 🛠️ 3. Step-by-Step Soldering Instructions
+
+### A. 7SEMI USB-A Female Breakout Board (4-Pin Header)
+1. Insert the loose **4-pin male header strip** into the PCB through-hole pads from the top side. Place the **plastic spacer against the top of the PCB** so the **long metal pins point UP** (toward you).
+2. Flip the board over or hold it in a PCB holder. Solder **one corner pin first** (e.g., `GND` or `VCC`).
+3. Check alignment: the header should sit flat and straight. Reheat the corner pin if it tilted.
+4. Solder the remaining 3 pins:
+   - Heat pad + pin for **1–2 seconds**.
+   - Feed solder into the joint (not directly onto the iron tip).
+   - Remove solder wire, then remove iron.
+   - Joint should look like a small shiny volcano.
+5. Inspect with a magnifying glass or phone camera for bridges between `D+` and `D−`.
+6. Trim any excess pin length below the PCB using side cutters (do not cut the top exposed pins that jumpers will grip).
+
+### B. CP2102 / CH9102 USB-to-TTL Adapter (6-Pin Header + Voltage Jumper)
+1. Check the PCB silkscreen for pin labels (commonly: `DTR, RXD, TXD, VCC, CTS, GND` or similar order).
+2. Insert the **6-pin male header strip** so the plastic spacer rests on top of the PCB and **long pins point UP** for jumper wires.
+3. Solder one corner pin first to lock alignment, verify straightness, then solder the remaining 5 pins one by one.
+4. **Voltage selection jumper:**
+   - Many CP2102/CH9102 boards have a 2- or 3-pin jumper header or a solder bridge pad for **3.3V / 5V**.
+   - If a loose jumper header strip is included for the voltage selector, solder it and place the jumper cap on **3.3V**.
+   - If it is a solder bridge, bridge the **3.3V side only**.
+   - Verify with a multimeter that VCC output (if connected) is 3.3V before touching the Pico.
+5. Inspect adjacent pins (`TXD` next to `RXD`, `GND` next to `CTS`) to ensure no solder bridges.
+
+### C. Post-Solder Inspection (Mandatory)
+Use a multimeter in **continuity / beep mode**:
+- [ ] Probe the tip of each soldered pin against its corresponding PCB trace/pad → must beep (continuity).
+- [ ] Probe between **D+ and D−** on breakout → **must NOT beep** (no short).
+- [ ] Probe between **VCC and GND** on breakout → **must NOT beep**.
+- [ ] Probe between **TXD and RXD** on CP2102 → **must NOT beep**.
+- [ ] Probe between **VCC and GND** on CP2102 → **must NOT beep**.
+- [ ] Clean any flux residue with isopropyl alcohol (IPA) and a cotton swab.
+
+---
+
+## 🎨 4. Recommended Jumper Wire Color Code (F-F)
 
 | Color | Signal | Path |
 | :--- | :--- | :--- |
@@ -36,44 +84,44 @@ Wires are electrically identical, but assigning colors prevents 5V/GPIO mistakes
 | ⚫ **Black** | **GND (Controller)** | Breakout `GND` → Pico **Pin 38 (`GND`)** |
 | 🟢 **Green** | **USB Host `D+`** | Breakout `D+` → Pico **Pin 4 (`GP2`)** |
 | ⚪ **White** | **USB Host `D−`** | Breakout `D−` → Pico **Pin 5 (`GP3`)** |
-| 🟡 **Yellow** | **UART TX → RX** | Pico **Pin 1 (`GP0` TX)** → Adapter `RXD` |
-| 🔵 **Blue** | **UART RX ← TX** | Pico **Pin 2 (`GP1` RX)** ← Adapter `TXD` |
-| 🟤 **Brown** | **Serial GND** | Pico **Pin 3 (`GND`)** → Adapter `GND` |
+| 🟡 **Yellow** | **UART TX → RX** | Pico **Pin 1 (`GP0` TX)** → CP2102 `RXD` |
+| 🔵 **Blue** | **UART RX ← TX** | Pico **Pin 2 (`GP1` RX)** ← CP2102 `TXD` |
+| 🟤 **Brown** | **Serial GND** | Pico **Pin 3 (`GND`)** → CP2102 `GND` |
 
 > [!IMPORTANT]
-> **Do NOT connect adapter `VCC` to the Pico.** The Pico is powered by its own Micro-USB cable. Only connect TX, RX, and GND.
+> **Do NOT connect CP2102 `VCC` to the Pico.** The Pico is powered by its own Micro-USB cable. Only connect `TXD`, `RXD`, and `GND`.
 
 ---
 
-## 📍 3. RP2040 Pin Map (Standard Pico, USB at Top)
+## 📍 5. RP2040 Pin Map (Standard Pico, Micro-USB at Top)
 
 Hold the Pico with the **Micro-USB port facing UP**:
 
 | Pico Pin | Label | Direction | Connects To |
 | :--- | :--- | :--- | :--- |
-| **Pin 1** | `GP0` (UART0 TX) | Output | USB-to-TTL **RXD** (Yellow) |
-| **Pin 2** | `GP1` (UART0 RX) | Input | USB-to-TTL **TXD** (Blue) |
-| **Pin 3** | `GND` | Ground | USB-to-TTL **GND** (Brown) |
+| **Pin 1** | `GP0` (UART0 TX) | Output | CP2102 **RXD** (Yellow) |
+| **Pin 2** | `GP1` (UART0 RX) | Input | CP2102 **TXD** (Blue) |
+| **Pin 3** | `GND` | Ground | CP2102 **GND** (Brown) |
 | **Pin 4** | `GP2` (PIO-USB D+) | Bidirectional | USB-A Breakout **D+** (Green) |
 | **Pin 5** | `GP3` (PIO-USB D−) | Bidirectional | USB-A Breakout **D−** (White) |
 | **Pin 38** | `GND` | Ground | USB-A Breakout **GND** (Black) |
 | **Pin 40** | `VBUS` (5V) | Power Out | USB-A Breakout **VCC** (Red) |
-| **Top Port** | `Micro-USB` | Device HID | Hub **USB 3.0 Type-A** (via included Micro-USB cable) |
+| **Top Port** | `Micro-USB` | Device HID | Hub **USB 3.0 Type-A** (via Micro-USB cable) |
 
 ---
 
-## 🔌 4. Step-by-Step Connection Guide
+## 🔌 6. Step-by-Step Connection Guide (After Soldering)
 
 ### Step A — Wire the Controller Host Port (USB-A Breakout → Pico)
-1. Plug the wired controller into the **USB-A Female Breakout Board**.
+1. Plug the wired USB Type-A controller into the **7SEMI USB-A Female Breakout Board**.
 2. Connect **Red** wire: Breakout `VCC` → Pico **Pin 40 (`VBUS`)**.
 3. Connect **Black** wire: Breakout `GND` → Pico **Pin 38 (`GND`)**.
 4. Connect **Green** wire: Breakout `D+` → Pico **Pin 4 (`GP2`)**.
 5. Connect **White** wire: Breakout `D−` → Pico **Pin 5 (`GP3`)**.
-6. Keep Green/White wires as short as possible and tape connectors down.
+6. Keep Green/White wires as short as possible; tape or hot-glue the connectors to prevent strain.
 
 ### Step B — Wire the Mac Serial Link (CP2102 → Pico)
-1. Verify CP2102 jumper is on **3.3V**.
+1. Verify CP2102 voltage jumper is set to **3.3V**.
 2. Connect **Yellow** wire: Pico **Pin 1 (`GP0` TX)** → CP2102 `RXD`.
 3. Connect **Blue** wire: Pico **Pin 2 (`GP1` RX)** ← CP2102 `TXD`.
 4. Connect **Brown** wire: Pico **Pin 3 (`GND`)** → CP2102 `GND`.
@@ -96,7 +144,7 @@ Hold the Pico with the **Micro-USB port facing UP**:
 
 ---
 
-## 🗺️ 5. Complete Topology
+## 🗺️ 7. Complete Topology
 
 ```mermaid
 flowchart LR
@@ -115,13 +163,13 @@ flowchart LR
 
     subgraph Bridge["Hardware Bridge"]
         CTRL[Wired Type-A Controller]
-        BRK[USB-A Female Breakout]
+        BRK[USB-A Female Breakout<br/>4-pin soldered]
         PICO[Raspberry Pi Pico<br/>GP0/1 UART · GP2/3 Host · Micro-USB HID]
     end
 
     subgraph Mac["Mac"]
         MAC[Mac<br/>YOLOv11 + Kalman + PyQt Dashboard]
-        TTL[CP2102 USB-to-TTL<br/>3.3V]
+        TTL[CP2102 USB-to-TTL<br/>6-pin soldered · 3.3V]
     end
 
     IPAD --> HUB
@@ -138,7 +186,7 @@ flowchart LR
 
 ---
 
-## ⚙️ 6. Firmware & Software Quick Config
+## ⚙️ 8. Firmware & Software Quick Config
 
 ### RP2040 Firmware Settings
 - **Native Micro-USB:** TinyUSB HID gamepad (use standard iPadOS-compatible DS4/HID descriptor).
@@ -158,13 +206,20 @@ pip install ultralytics opencv-python pyserial PyQt6 numpy scipy pynput
 
 ---
 
-## ✅ 7. Final Verification Checklist
+## ✅ 9. Final Verification Checklist
 
-- [ ] CP2102 voltage jumper is **3.3V**
+### Soldering Checks
+- [ ] 7SEMI 4-pin header soldered straight, long pins facing **UP**
+- [ ] CP2102 6-pin header soldered straight, long pins facing **UP**
+- [ ] CP2102 voltage jumper set to **3.3V**
+- [ ] Multimeter continuity passes on all soldered pins
+- [ ] No short between D+ / D−, VCC / GND, TXD / RXD
+
+### Wiring & System Checks
 - [ ] Red = VBUS, Black = GND, Green = GP2 D+, White = GP3 D−
-- [ ] Yellow = GP0 TX → RXD, Blue = GP1 RX ← TXD, Brown = GND
+- [ ] Yellow = GP0 TX → CP2102 RXD, Blue = GP1 RX ← CP2102 TXD, Brown = GND
 - [ ] CP2102 VCC is **not connected**
-- [ ] All three GNDs tied common (Breakout, CP2102, Pico)
+- [ ] All GNDs tied common (Breakout, CP2102, Pico)
 - [ ] Hub powered via 20W+ USB-C PD charger
 - [ ] Capture card shows live 60fps preview on Mac
 - [ ] Pico enumerates as HID gamepad on iPad
@@ -174,13 +229,14 @@ pip install ultralytics opencv-python pyserial PyQt6 numpy scipy pynput
 
 ---
 
-## 🛠️ 8. Direct-Wire Troubleshooting
+## 🛠️ 10. Troubleshooting (Soldering & Direct Wiring)
 
-| Issue | Fix |
-| :--- | :--- |
-| **Controller not detected** | Shorten GP2/GP3 wires; verify 5V on VBUS; check D+/D− not swapped |
-| **Controller drops under load** | Use non-RGB controller or external 5V supply with common GND |
-| **Pico not seen by iPad** | Confirm firmware HID descriptor; verify Micro-USB cable is data-capable |
-| **No serial port on Mac** | Check TX/RX crossed (TXD→GP1, RXD→GP0); set 3.3V; common GND |
-| **Aim jitter** | Keep D+/D− jumpers away from HDMI/power cables; add ferrite/tape; lower gain |
-| **Capture 30fps only** | Force 720p60 or switch to true USB 3.0 UVC mode; avoid MJPEG if high latency |
+| Issue | Likely Cause | Fix |
+| :--- | :--- | :--- |
+| **Controller not detected** | Cold joint or swapped D+/D− | Reflow header pins; verify Green=GP2 D+, White=GP3 D− |
+| **Controller disconnects randomly** | Loose jumper / long D+/D− wires | Shorten wires, tape connectors, check 5V at VBUS |
+| **Pico not seen by iPad** | Micro-USB is charge-only or wrong HID descriptor | Swap to data USB cable; use DS4 HID descriptor |
+| **No serial port on Mac** | TX/RX not crossed or 5V jumper | Set CP2102 to 3.3V; TXD→GP1, RXD→GP0; common GND |
+| **CP2102 gets hot** | VCC shorted or 5V connected to Pico GPIO | Disconnect immediately; check VCC/GND bridge |
+| **Aim jitter / noise** | Unshielded long D+/D− wires near HDMI/power | Keep short, twist/route away from power, lower gain |
+| **Capture 30fps only** | USB 2.0 mode or MJPEG bottleneck | Force 720p60 or use true USB 3.0 UVC mode |
