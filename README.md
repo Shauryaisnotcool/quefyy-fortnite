@@ -1,4 +1,4 @@
-```markdown
+
 # 🔌 External AI Aim-Assist — Complete Connection Guide
 
 > **Build Type:** Direct-wire setup (no resistors or breadboard).  
